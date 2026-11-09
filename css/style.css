@@ -400,6 +400,7 @@ body:not(.viewer) main > .section:nth-child(3){animation-delay:.2s}
   .rail-close{display:inline-block !important;width:auto !important;padding:0 !important;font-size:1.4rem !important;border:0 !important}
 }
 @media (max-width:700px){
+  #prev,#next{bottom:calc(60px + env(safe-area-inset-bottom))}
   .section{padding:24px 0}
   .hero{gap:16px}
   h1{margin-bottom:.35em}
@@ -468,4 +469,259 @@ body:not(.viewer) main > .section:nth-child(3){animation-delay:.2s}
   body.viewer .book-holder {
     flex-shrink: 0;
   }
+}
+
+/* =====================================================
+   12. RESPONSIVE ADDITIONS
+   PASTE THIS AT THE VERY BOTTOM of style.css (after the last rule).
+   Covers: 4K/ultrawide, laptops, tablets, phones, small phones,
+   short landscape screens, touch targets, notches, and text floors
+   inside the flipbook pages.
+   ===================================================== */
+
+/* ---- Global safety nets ---- */
+html{scroll-behavior:smooth}
+body:not(.viewer){overflow-x:clip}
+.wrap{padding-left:max(clamp(16px,4vw,32px),env(safe-area-inset-left));padding-right:max(clamp(16px,4vw,32px),env(safe-area-inset-right))}
+.card,.box,.toc a,.person{min-width:0;overflow-wrap:anywhere}
+.hero>*{min-width:0}
+.brand{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* ---- Touch devices: comfortable tap targets ---- */
+@media (pointer:coarse){
+  .btn,.chip,.nav a,.scrubber button,.arrow{min-height:44px}
+  .chip{display:inline-flex;align-items:center;padding-left:14px;padding-right:14px}
+  .nav a{display:inline-flex;align-items:center}
+  .scrubber button{min-width:48px}
+}
+
+/* ---- Large desktops / 4K / ultrawide ---- */
+@media (min-width:1600px){
+  :root{--max:1360px}
+  html{font-size:112.5%}
+}
+@media (min-width:2200px){
+  :root{--max:1600px}
+  html{font-size:125%}
+  .book-area{padding:32px 96px}
+}
+@media (min-width:3000px){
+  :root{--max:1900px}
+  html{font-size:150%}
+}
+
+/* ---- Small laptops / large tablets landscape (901–1100) ---- */
+@media (min-width:901px) and (max-width:1100px){
+  .nav{gap:16px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+  .book-area{padding:20px 60px}
+}
+
+/* ---- Tablets (701–900) ---- */
+@media (min-width:701px) and (max-width:900px){
+  .toc{grid-template-columns:1fr 1fr !important}
+  .grid2{grid-template-columns:1fr 1fr !important}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+  body.contributors #people{grid-template-columns:repeat(3,1fr)}
+  .book-area{padding:16px 56px}
+}
+
+/* ---- Everything up to tablets: nav & viewer toolbar ---- */
+@media (max-width:900px){
+  .nav{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav::-webkit-scrollbar{display:none}
+  .site-header{padding-top:env(safe-area-inset-top)}
+  .site-footer .wrap{padding-bottom:max(0px,env(safe-area-inset-bottom))}
+  .site-footer nav{justify-content:center}
+  .viewer-top{padding-top:max(8px,env(safe-area-inset-top))}
+  .rail{padding-bottom:env(safe-area-inset-bottom)}
+  .scrubber{padding-bottom:max(10px,env(safe-area-inset-bottom));scrollbar-width:none}
+  .scrubber::-webkit-scrollbar{display:none}
+  .hero>a,.hero>.ph{margin-left:auto;margin-right:auto}
+}
+
+/* ---- Phones (≤700) ---- */
+@media (max-width:700px){
+  h1{font-size:clamp(1.9rem,9vw,2.6rem)}
+  h2{font-size:clamp(1.4rem,6vw,1.9rem)}
+  body:is(.contributors,.home,.magazine,.references) main > .section:first-child h1{font-size:clamp(2rem,10vw,2.8rem)}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  body.home .cards{gap:12px}
+  body.home a.card::before{top:16px;left:16px}
+  .actions{gap:8px}
+  .actions .btn{flex:1 1 auto}
+  .box,.dark{padding:18px}
+  .filters{gap:6px}
+  body.contributors .filters{gap:6px;margin:8px 0 20px}
+  body.contributors #filters .chip{padding:6px 12px;font-size:.78rem}
+  body.references #ref-filters .chip{padding:6px 12px}
+  body.references #refs{padding-left:1.3em}
+  body.references #refs li{overflow-wrap:anywhere}
+  body:is(.home,.magazine) .hero > a{max-width:260px}
+  body.home main > .section:nth-child(3) .hero > div{padding-left:14px}
+
+  /* viewer */
+  body.viewer{height:100dvh}
+  .viewer-top .tools{gap:4px}
+  .book-area{padding:10px 10px 64px}
+  /* arrows move below the book so they never cover text */
+  .arrow{top:auto;bottom:12px;transform:none;opacity:.92}
+  #prev{left:12px}#next{right:12px}
+  .scrubber{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .page-count{display:none}
+}
+
+/* ---- Small phones (≤400) ---- */
+@media (max-width:400px){
+  .site-header .wrap{gap:8px}
+  .brand{font-size:1.05rem}
+  .nav{gap:12px}
+  .nav a{font-size:.85rem}
+  .nav .btn{padding:6px 12px}
+  .section{padding:20px 0}
+  .btn{padding:9px 16px;font-size:.85rem}
+  .viewer-top .btn{padding:6px 8px;font-size:.75rem}
+  #zoomreset{min-width:50px}
+  .book-area{padding:8px 6px 60px}
+  body.contributors #people .ph{width:64px}
+  body.contributors #people{gap:10px}
+}
+
+/* ---- Tiny (≤340): single-column grids ---- */
+@media (max-width:340px){
+  .cards,
+  body.contributors #people{grid-template-columns:1fr}
+  .viewer-top .tools .btn:not(#zoomreset):not([aria-pressed]){padding:6px 7px}
+}
+
+/* ---- Short screens (phones in landscape, small laptops) ---- */
+@media (max-height:520px) and (orientation:landscape){
+  .site-header{position:static}
+  .site-header .wrap{height:auto;padding-top:6px;padding-bottom:6px}
+  .viewer-top{padding-top:4px;padding-bottom:4px}
+  .viewer-top .btn{padding:4px 10px}
+  .book-area{padding:8px 56px}
+  .arrow{top:50%;bottom:auto;transform:translateY(-50%);width:36px;height:36px;min-height:0}
+  #prev{left:8px}#next{right:8px}
+  .scrubber{padding-top:4px;padding-bottom:4px}
+  .scrubber button{height:28px;min-height:0}
+  .section{padding:20px 0}
+}
+
+/* ---- Very tall/narrow (foldables, split view) ---- */
+@media (max-width:320px){
+  .viewer-top .left{gap:8px}
+  .tools .sep{display:none}
+}
+
+/* ---- Readable text inside flipbook pages on small pages ----
+   Pages size text in cqw, so on a phone-sized page it would get tiny.
+   These floors keep text legible; the page already scrolls vertically. */
+@container (max-width:520px){
+  .page .mag-kicker{font-size:max(10px,1.6cqw)}
+  .page .mag-heading{font-size:max(26px,8cqw)}
+  .page .mag-deck{font-size:max(15px,3.5cqw)}
+  .page .mag-page h3{font-size:max(14px,3.8cqw)}
+  .page .mag-page p,
+  .page .mag-page li{font-size:max(13px,3.15cqw)}
+  .page .intro-quote{font-size:max(15px,4.2cqw)}
+  .page .mag-footnote{font-size:max(11px,3cqw)}
+  .page .toc-page .bs-kicker{font-size:max(10px,2.8cqw)}
+  .page .toc-page .mag-heading{font-size:max(30px,9cqw)}
+  .page .toc-page .toc-list>div{font-size:max(13px,3.8cqw)}
+  .page .toc-page .toc-list span{font-size:max(11px,3cqw);width:max(22px,6cqw)}
+  .page .toc-page .toc-list strong{font-size:max(11px,3.1cqw)}
+  .page .toc-page .toc-list .toc-sub{font-size:max(12px,3.4cqw)}
+  .page .history-page .history-scroll > p > b{font-size:max(14px,4.5cqw)}
+  .page .history-image-placeholder{font-size:max(11px,3cqw)}
+  .page .history-image-placeholder figcaption{font-size:max(10.5px,2.5cqw)}
+  .page .art-placeholder-frame span{font-size:max(11px,3.5cqw)}
+  .page .artist-caption b{font-size:max(12px,4cqw)}
+  .page .artist-caption span{font-size:max(11.5px,3.7cqw)}
+  .page .artist-caption small{font-size:max(10.5px,3.3cqw)}
+}
+@container (max-width:380px){
+  /* very narrow pages: stack the 2-up artist gallery */
+  .page .representative-gallery{grid-template-columns:1fr}
+  .page .artist-image{height:48cqw}
+}
+
+/* Student artwork pages (these use rem/clamp, so just add floors) */
+body.viewer #book .page .bs-kicker{font-size:max(.62rem,10px)}
+body.viewer #book .page .bs-art figcaption{font-size:max(.6rem,10px)}
+
+/* ---- Print: just show content ---- */
+@media print{
+  .site-header,.site-footer,.viewer-top,.scrubber,.arrow,.rail{display:none !important}
+  body{background:#fff}
+  main>.section:first-child{background:none;color:#000}
+}
+
+/* ===== Hamburger navbar ===== */
+.nav-toggle{display:none}
+
+@media (max-width:900px){
+  .site-header{position:sticky}
+  .site-header .wrap{height:64px;flex-wrap:nowrap;padding-top:0;padding-bottom:0}
+
+  .nav-toggle{
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+    width:44px;height:44px;margin-right:-8px;padding:0;flex:none;
+    background:none;border:0;border-radius:8px;cursor:pointer;
+  }
+  .nav-toggle:hover{background:rgba(255,255,255,.08)}
+  .nav-toggle span{display:block;width:22px;height:2px;background:var(--cream);border-radius:2px;transition:transform .25s,opacity .2s}
+  .nav-open .nav-toggle span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .nav-open .nav-toggle span:nth-child(2){opacity:0}
+  .nav-open .nav-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  /* the dropdown panel */
+  .nav{
+    display:none;position:absolute;top:100%;left:0;right:0;width:auto;
+    flex-direction:column;align-items:stretch;gap:0;overflow:visible;
+    padding:6px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));
+    background:var(--accent);border-bottom:3px solid var(--gold);
+    box-shadow:0 14px 24px rgba(0,0,0,.35);
+    max-height:calc(100dvh - 64px);overflow-y:auto;
+  }
+  .nav-open .nav{display:flex}
+  .nav a{font-size:1rem;padding:14px 4px;border-bottom:1px solid #34423d;white-space:normal}
+  .nav a:not(.btn):hover{border-bottom-color:#34423d;background:rgba(255,255,255,.05)}
+  .nav a[aria-current="page"]{border-bottom-color:#34423d;box-shadow:inset 3px 0 0 var(--gold);padding-left:14px}
+  .nav .btn{margin-top:14px;padding:12px 16px;border-bottom:1px solid var(--hl)}
+}
+
+/* ===== Progress bar (replaces page-number buttons) ===== */
+.scrubber{gap:14px;overflow:hidden}
+.scrubber .page-count{display:block;margin-left:0;padding-left:0;min-width:84px;text-align:right;font-size:.78rem}
+
+.scrubber .progress{
+  --pct:0%;flex:1;min-width:0;height:32px;margin:0;padding:0;
+  -webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;
+  touch-action:pan-y;
+}
+.scrubber .progress:focus-visible{outline:2px solid var(--hl);outline-offset:4px;border-radius:99px}
+
+/* track */
+.scrubber .progress::-webkit-slider-runnable-track{
+  height:6px;border-radius:99px;
+  background:linear-gradient(to right,var(--gold) var(--pct),#3f4e48 var(--pct));
+}
+.scrubber .progress::-moz-range-track{height:6px;border-radius:99px;background:#3f4e48}
+.scrubber .progress::-moz-range-progress{height:6px;border-radius:99px;background:var(--gold)}
+
+/* thumb */
+.scrubber .progress::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;
+  border-radius:50%;background:var(--cream);border:3px solid var(--gold);
+  box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s;
+}
+.scrubber .progress::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;background:var(--cream);border:3px solid var(--gold);
+  box-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+.scrubber .progress:active::-webkit-slider-thumb{transform:scale(1.2)}
+
+@media (max-width:700px){
+  .scrubber .page-count{min-width:76px;font-size:.72rem}
 }

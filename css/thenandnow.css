@@ -94,3 +94,56 @@ body.viewer #book .page .tn-analysis p.tn-close{
   margin:1.4cqw 0 0;padding-top:1.2cqw;border-top:1px solid rgba(32,42,39,.2);
   font-family:var(--font-display);font-style:italic;font-size:2.7cqw;
 }
+
+/* =====================================================
+   THEN & NOW: RESPONSIVE ADDITIONS
+   PASTE THIS AT THE VERY BOTTOM of thenandnow.css.
+   (Load order must stay: style.css first, then thenandnow.css.)
+   ===================================================== */
+
+/* Never clip content on these pages. If it doesn't fit (small phone,
+   high zoom), the page scrolls vertically instead of cutting text off. */
+body.viewer #book .page:has(> .tn),
+body.viewer #book .stf__item:has(> .tn){overflow:hidden}
+body.viewer #book .page > .tn{
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9DAD99 #eee8da;
+}
+body.viewer #book .page .tn img{max-width:100%}
+body.viewer #book .page .tn-table{word-break:normal}
+
+/* Pages up to ~520px wide (phones, narrow windows, zoomed-out book):
+   raise text floors so nothing becomes unreadable. */
+@container (max-width:520px){
+  body.viewer #book .page > .tn{--tn-fs:max(12.5px,2.9cqw);padding:max(18px,6cqw) max(20px,9cqw)}
+  body.viewer #book .page .tn .label{font-size:max(10px,2.1cqw)}
+  body.viewer #book .page .tn-title{font-size:max(34px,10.5cqw)}
+  body.viewer #book .page .tn p.tn-deck{font-size:max(14px,3.4cqw)}
+  body.viewer #book .page .tn-tag{font-size:max(10px,2cqw);padding:.4em 1em}
+  body.viewer #book .page .tn figcaption{font-size:max(11px,2.2cqw)}
+  body.viewer #book .page .tn-table{font-size:max(11px,2.45cqw)}
+  body.viewer #book .page .tn-table thead th{font-size:max(11.5px,2.4cqw)}
+  body.viewer #book .page .tn-table thead th span{font-size:max(10px,2cqw)}
+  body.viewer #book .page .tn-table tbody th{font-size:max(11.5px,2.4cqw)}
+  body.viewer #book .page .tn-table th,
+  body.viewer #book .page .tn-table td{padding:max(5px,1.3cqw) max(6px,1.6cqw)}
+  body.viewer #book .page .tn p.tn-credit{font-size:max(10.5px,1.9cqw)}
+  body.viewer #book .page .tn-analysis h3{font-size:max(17px,4cqw)}
+  body.viewer #book .page .tn-analysis p{font-size:max(12.5px,2.5cqw)}
+  body.viewer #book .page .tn-analysis p.tn-close{font-size:max(13px,2.7cqw)}
+}
+
+/* Very narrow pages: stack the Then / Now images so neither gets tiny */
+@container (max-width:360px){
+  body.viewer #book .page .tn-pair{flex-direction:column;gap:max(10px,3cqw)}
+  body.viewer #book .page .tn-then,
+  body.viewer #book .page .tn-now{flex:none;width:100%}
+  body.viewer #book .page .tn-then{max-width:70%;margin-left:auto;margin-right:auto}
+  /* comparison table becomes horizontally scrollable instead of cramped */
+  body.viewer #book .page .tn-table{table-layout:auto;min-width:300px}
+}
+
+/* Big screens / high zoom: cap the text so it doesn't look oversized */
+@container (min-width:900px){
+  body.viewer #book .page .tn p{max-width:70ch}
+}

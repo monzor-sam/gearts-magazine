@@ -183,3 +183,34 @@ if (refEl) {
 
     draw();
 }
+
+// Hamburger menu for the top navbar (mobile/tablet)
+document.addEventListener("DOMContentLoaded", () => {
+    const header = document.querySelector(".site-header");
+    const nav = header && header.querySelector(".nav");
+    if (!nav) return;                       // the viewer page has no site header
+
+    const wrap = header.querySelector(".wrap");
+    nav.id = nav.id || "site-nav";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-toggle";
+    btn.setAttribute("aria-label", "Open menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", nav.id);
+    btn.innerHTML = "<span></span><span></span><span></span>";
+    wrap.insertBefore(btn, nav);
+
+    const setOpen = (open) => {
+        header.classList.toggle("nav-open", open);
+        btn.setAttribute("aria-expanded", open);
+        btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+
+    btn.addEventListener("click", () => setOpen(!header.classList.contains("nav-open")));
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+    document.addEventListener("click", (e) => { if (!header.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+    window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
+});

@@ -1154,18 +1154,25 @@ let zi = 2;
 const holder = document.getElementById("book-holder");
 const area = document.getElementById("book-area");
 let flip = null;
-const sizeKey = { v: "" };
-
+const sizeKey = { pw: 0, portrait: false };
 // Page size that fits the visible area, multiplied by the zoom level
+
 function dims() {
     const r = area.getBoundingClientRect();
     const cs = getComputedStyle(area);
     const W = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const H = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const portrait = W < 640;
     const z = ZOOMS[zi];
-    const fitW = portrait ? W : W / 2;
-    const pw = Math.floor(Math.max(120, Math.min(fitW, H * 0.75)) * z);
+
+    const MIN_PAGE = Math.min(300, W);                       // never smaller than a readable page
+    const fit = (w) => Math.max(MIN_PAGE, Math.min(w, H * 0.75));
+    const spread = fit(W / 2);                               // page size if showing 2 pages
+    const single = fit(W);                                   // page size if showing 1 page
+
+    // single page on narrow screens, or when it gives a much bigger page (portrait tablets)
+    const portrait = W < 600 || single > spread * 1.3;
+
+    const pw = Math.floor((portrait ? single : spread) * z);
     const ph = Math.floor(pw * 4 / 3);
     return { pw, ph, bw: portrait ? pw : pw * 2, portrait };
 }
@@ -1176,7 +1183,7 @@ function init(page = 0) {
     buildPages();
 
     const d = dims();
-    sizeKey.v = `${d.pw}x${d.portrait}`;
+    sizeKey.pw = d.pw; sizeKey.portrait = d.portrait;
     holder.style.width = d.bw + "px";
     holder.style.height = d.ph + "px";
 
@@ -1210,12 +1217,27 @@ rail.innerHTML = `<h2>Contents <button class="rail-close" id="rail-close" aria-l
 `).join("");
 
 const scrub = document.getElementById("scrubber");
-const spreads = [1];
-for (let p = 2; p <= MAGAZINE.totalPages; p += 2) spreads.push(p);
+scrub.innerHTML = `
+    <input type="range" class="progress" id="progress"
+           min="1" max="${MAGAZINE.totalPages}" step="1" value="1"
+           aria-label="Page progress">
+    <span class="page-count" id="count"></span>`;
 
-scrub.innerHTML = spreads.map((p) => `
-    <button data-page="${p}" title="Page ${p}">${p}</button>
-`).join("") + `<span class="page-count" id="count"></span>`;
+const progress = document.getElementById("progress");
+const countEl = document.getElementById("count");
+
+function paintProgress(page) {
+    const pct = ((page - 1) / (MAGAZINE.totalPages - 1)) * 100;
+    progress.style.setProperty("--pct", pct + "%");
+}
+// while dragging: update the fill and label only; turn the page on release
+progress.addEventListener("input", () => {
+    paintProgress(+progress.value);
+    countEl.textContent = `Page ${progress.value} of ${MAGAZINE.totalPages}`;
+});
+progress.addEventListener("change", () => goTo(+progress.value));
+// arrow keys on the slider should move the slider, not flip the book twice
+progress.addEventListener("keydown", (e) => e.stopPropagation());
 
 const goTo = (page) => flip.turnToPage(page - 1);
 const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
@@ -1264,7 +1286,10 @@ new ResizeObserver(() => {
     clearTimeout(timer);
     timer = setTimeout(() => {
         const d = dims();
-        if (flip && `${d.pw}x${d.portrait}` !== sizeKey.v) init(flip.getCurrentPageIndex());
+        if (flip && (d.portrait !== sizeKey.portrait ||
+            Math.abs(d.pw - sizeKey.pw) / sizeKey.pw > 0.08)) {
+            init(flip.getCurrentPageIndex());
+        }
     }, 120);
 }).observe(area);
 
@@ -1284,12 +1309,9 @@ function sync(index) {
         b.classList.toggle("active", s && +b.dataset.page === s.start);
     });
 
-    scrub.querySelectorAll("button").forEach((b) => {
-        const start = +b.dataset.page;
-        b.classList.toggle("active", page === start || (page === start + 1 && start > 1));
-    });
-
-    document.getElementById("count").textContent = `Page ${page} of ${MAGAZINE.totalPages}`;
+    progress.value = page;
+    paintProgress(page);
+    countEl.textContent = `Page ${page} of ${MAGAZINE.totalPages}`;
     history.replaceState(null, "", `#p=${page}`);
 }
 
